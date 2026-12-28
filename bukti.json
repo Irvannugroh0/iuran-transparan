@@ -1,0 +1,33 @@
+{
+  "jaringan": "Stellar testnet",
+  "dibuat": "2026-12-28T09:34:07.325Z",
+  "alamatGrup": "GD5AFLZZYN4KKKZFD2KF3JLV2R5L5JFPVE6ZEAUL3POUYYUMYWWMHF4L",
+  "alamatPembayarContoh": "GBGKYX35XCOTCT2GIURVXLKZIFI52VDANBIK5JX4VOXDC6CLOKZGOW6S",
+  "iuranPerAnggotaXLM": 25,
+  "pembayaran": [
+    {
+      "kode": "BUDI-01",
+      "nama": "Budi Santoso",
+      "jumlah": "25",
+      "hash": "227110f6b03ea4eb176b200261df517ba5f4ba4a5a11cfa1dec2dbfe9207f897",
+      "ledger": 6485353
+    },
+    {
+      "kode": "SITI-02",
+      "nama": "Siti Rahayu",
+      "jumlah": "25",
+      "hash": "c085b7a1500308abeffc723dbf8806fa1e68eb0bcc90e2501d86a2968edcf4a1",
+      "ledger": 6485355
+    },
+    {
+      "kode": "AGUS-03",
+      "nama": "Agus Wijaya",
+      "jumlah": "25",
+      "hash": "8df7cfa091e0ce695fb8cb34c18b04874ac20a032c83e0e0a0a359a08e2e7edf",
+      "ledger": 6485357
+    }
+  ],
+  "totalIuranTerkumpulXLM": 75,
+  "saldoAkunGrupXLM": "10075.0000000",
+  "catatan": "Saldo akun grup termasuk 10.000 XLM testnet dari friendbot. Total iuran dihitung dari pembayaran bermemo kode anggota saja."
+}

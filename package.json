@@ -1,0 +1,15 @@
+{
+  "name": "iuran-transparan",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Dashboard iuran komunitas transparan di Stellar testnet",
+  "scripts": {
+    "bukti": "node scripts/buat-bukti-testnet.mjs",
+    "serve": "python3 -m http.server 8765"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.0.0"
+  },
+  "license": "MIT"
+}

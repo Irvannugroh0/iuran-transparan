@@ -1,0 +1,6 @@
+node_modules/
+hidden/
+keys.json
+*.keys.json
+.env
+.env.*

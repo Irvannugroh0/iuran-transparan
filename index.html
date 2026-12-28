@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IuranTransparan — Kas Komunitas Terbuka</title>
+<meta name="description" content="Dashboard iuran komunitas di Stellar testnet. Siapa sudah bayar, siapa belum, berapa terkumpul — semua bisa dicek siapa saja.">
+<style>
+  :root{
+    --bg:#0b1220; --card:#131c2e; --card2:#182338; --teks:#eef2f8; --redup:#9fb0c7;
+    --aksen:#35d0a5; --aksen2:#f5c451; --merah:#ff7a7a; --garis:#263550; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#173a5e 0,var(--bg) 55%);color:var(--teks)}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--aksen),#2b7fff);display:grid;place-items:center;font-size:24px;flex:none}
+  h1{font-size:24px;margin:0;line-height:1.15}
+  .sub{color:var(--redup);font-size:14px;margin-top:2px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:#123528;color:var(--aksen);border:1px solid #1e5c44;vertical-align:middle}
+  .badge.contoh{background:#3d2f08;color:var(--aksen2);border-color:#6b5410}
+  .banner{margin:16px 0 0;padding:12px 14px;border-radius:var(--radius);background:#2a2108;border:1px solid #6b5410;color:#ffe1a1;font-size:14px;line-height:1.5}
+  .banner[hidden]{display:none}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--garis);border-radius:var(--radius);padding:18px;margin-top:16px}
+  .grup-nama{font-size:19px;font-weight:800;margin:0}
+  .grup-meta{color:var(--redup);font-size:14px;margin-top:4px;line-height:1.55}
+  .angka{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .angka div{background:rgba(255,255,255,.03);border:1px solid var(--garis);border-radius:12px;padding:12px;text-align:center}
+  .angka b{display:block;font-size:21px}
+  .angka span{color:var(--redup);font-size:12px}
+  .bar{height:12px;background:#0a0f1c;border:1px solid var(--garis);border-radius:999px;overflow:hidden;margin-top:16px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aksen),#2b7fff);border-radius:999px;transition:width .6s ease}
+  .bar-label{display:flex;justify-content:space-between;color:var(--redup);font-size:13px;margin-top:7px}
+  h2{font-size:16px;margin:0 0 6px}
+  .anggota{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--garis)}
+  .anggota:last-child{border-bottom:0}
+  .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;background:#1d2c47;color:#bcd2f5}
+  .anggota .nama{font-weight:700}
+  .anggota .kode{color:var(--redup);font-size:13px;margin-top:1px}
+  .anggota .kode code{background:#0a0f1c;border:1px solid var(--garis);padding:1px 7px;border-radius:6px;color:var(--aksen2);font-size:12px}
+  .status{margin-left:auto;text-align:right;flex:none}
+  .pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .pill.lunas{background:#123528;color:var(--aksen)}
+  .pill.belum{background:#3a1d1d;color:var(--merah)}
+  .status small{display:block;color:var(--redup);margin-top:5px;font-size:12px}
+  .status a{color:#7db8ff;text-decoration:none}
+  .alamat{word-break:break-all;background:#0a0f1c;border:1px solid var(--garis);border-radius:10px;padding:11px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6}
+  .tombol{display:inline-block;margin-top:12px;background:var(--aksen);color:#06231a;border:0;font-weight:800;font-size:14px;padding:10px 16px;border-radius:10px;cursor:pointer;text-decoration:none}
+  .tombol.kedua{background:transparent;color:var(--teks);border:1px solid var(--garis);margin-left:8px}
+  ol.cara{margin:8px 0 0;padding-left:20px;line-height:1.75;color:#d6e1f0;font-size:14.5px}
+  .catatan{color:var(--redup);font-size:13px;line-height:1.65;margin-top:12px}
+  .status-data{color:var(--redup);font-size:13px;margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .status-data a{color:#7db8ff}
+  .error{background:#3a1d1d;border:1px solid #6e2b2b;color:#ffc4c4;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;line-height:1.55}
+  .error[hidden]{display:none}
+  footer{color:var(--redup);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.7}
+  @media (max-width:480px){ .angka b{font-size:17px} h1{font-size:21px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🧾</div>
+    <div>
+      <h1>IuranTransparan <span class="badge" id="badge-mode">STELLAR TESTNET</span></h1>
+      <div class="sub">Kas komunitas yang bisa dicek siapa saja. Bendahara tidak bisa mengarang catatan.</div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner-contoh" hidden>
+    ⚠️ <b>Mode contoh.</b> Angka pembayaran di bawah ini data contoh untuk melihat tampilan,
+    bukan data asli dari jaringan. Hapus <code>?demo=1</code> dari alamat halaman untuk melihat data live testnet.
+  </div>
+
+  <div class="error" id="error" hidden></div>
+
+  <section class="card">
+    <p class="grup-nama">Iuran Kas Majelis — Desember 2026</p>
+    <p class="grup-meta">Grup contoh untuk arisan / iuran yayasan / patungan komunitas.<br>
+    Iuran per anggota: <b id="iuran-per-anggota">25 XLM</b> (testnet, bukan uang asli).</p>
+
+    <div class="angka">
+      <div><b id="total-terkumpul">…</b><span>XLM terkumpul</span></div>
+      <div><b id="jumlah-lunas">…</b><span>anggota lunas</span></div>
+      <div><b id="jumlah-belum">…</b><span>belum bayar</span></div>
+    </div>
+
+    <div class="bar"><i id="bar-isi"></i></div>
+    <div class="bar-label"><span id="bar-kiri">Memuat data…</span><span id="bar-kanan"></span></div>
+
+    <div class="status-data">
+      <span id="diperbarui">Mengambil data dari Horizon testnet…</span>
+      <span><a href="#" id="tautan-explorer" target="_blank" rel="noopener">Cek akun grup di explorer ↗</a></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Anggota</h2>
+    <div id="daftar-anggota"><p class="catatan">Memuat…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Cara bayar iuran</h2>
+    <ol class="cara">
+      <li>Buka wallet Stellar kamu, pilih jaringan <b>testnet</b>.</li>
+      <li>Kirim <b>25 XLM</b> ke alamat grup di bawah ini.</li>
+      <li>Isi <b>memo</b> dengan kode anggota kamu, misalnya <code>BUDI-01</code>. Tanpa memo yang benar, pembayaran tidak terhitung atas nama kamu.</li>
+      <li>Refresh halaman ini — namamu otomatis berubah jadi <b>Lunas</b>.</li>
+    </ol>
+    <p class="catatan">Alamat grup (testnet):</p>
+    <div class="alamat" id="alamat-grup">…</div>
+    <button class="tombol" id="salin">Salin alamat</button>
+    <button class="tombol kedua" id="refresh">↻ Refresh data</button>
+  </section>
+
+  <footer>
+    Data dibaca langsung dari Horizon testnet publik (<span id="horizon-host">horizon-testnet.stellar.org</span>).<br>
+    Testnet saja — XLM di sini tidak bernilai uang asli.
+  </footer>
+</div>
+
+<script>
+// ===== Konfigurasi grup =====
+// Ganti alamat ini dengan akun grup kamu. Bisa juga lewat ?group=G... di URL.
+const params = new URLSearchParams(location.search);
+const ALAMAT_GRUP = params.get("group") ||
+  "GD5AFLZZYN4KKKZFD2KF3JLV2R5L5JFPVE6ZEAUL3POUYYUMYWWMHF4L";
+const IURAN_PER_ANGGOTA = 25; // XLM testnet
+const ANGGOTA = [
+  { nama: "Budi Santoso",  kode: "BUDI-01" },
+  { nama: "Siti Rahayu",   kode: "SITI-02" },
+  { nama: "Agus Wijaya",   kode: "AGUS-03" },
+  { nama: "Dewi Lestari",  kode: "DEWI-04" },
+  { nama: "Rina Amelia",   kode: "RINA-05" },
+];
+const HORIZON = "https://horizon-testnet.stellar.org";
+const MODE_CONTOH = params.get("demo") === "1";
+
+// Data contoh HANYA untuk mode ?demo=1, selalu diberi label jelas di layar.
+const PEMBAYARAN_CONTOH = [
+  { kode: "BUDI-01", jumlah: 25, hash: "contoh", waktu: null },
+  { kode: "SITI-02", jumlah: 25, hash: "contoh", waktu: null },
+  { kode: "AGUS-03", jumlah: 25, hash: "contoh", waktu: null },
+];
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("id-ID", { maximumFractionDigits: 7 });
+
+$("alamat-grup").textContent = ALAMAT_GRUP;
+$("tautan-explorer").href =
+  "https://stellar.expert/explorer/testnet/account/" + ALAMAT_GRUP;
+if (MODE_CONTOH) {
+  $("banner-contoh").hidden = false;
+  const b = $("badge-mode");
+  b.textContent = "MODE CONTOH";
+  b.classList.add("contoh");
+}
+
+$("salin").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(ALAMAT_GRUP); $("salin").textContent = "✓ Tersalin"; }
+  catch { $("salin").textContent = "Salin manual ya"; }
+  setTimeout(() => ($("salin").textContent = "Salin alamat"), 2000);
+});
+$("refresh").addEventListener("click", () => muat());
+
+// Ambil pembayaran masuk ke akun grup + memo tiap transaksi, lalu gabungkan.
+// Endpoint payments memberi jumlah; endpoint transactions memberi memo.
+async function ambilPembayaranLive() {
+  const [resBayar, resTx] = await Promise.all([
+    fetch(`${HORIZON}/accounts/${ALAMAT_GRUP}/payments?limit=200&order=asc`),
+    fetch(`${HORIZON}/accounts/${ALAMAT_GRUP}/transactions?limit=200&order=asc`),
+  ]);
+  if (!resBayar.ok) throw new Error("Horizon payments HTTP " + resBayar.status);
+  if (!resTx.ok) throw new Error("Horizon transactions HTTP " + resTx.status);
+  const bayar = (await resBayar.json())._embedded.records;
+  const txs = (await resTx.json())._embedded.records;
+  const memoByHash = new Map();
+  for (const tx of txs) if (tx.successful && tx.memo_type === "text") memoByHash.set(tx.hash, tx.memo);
+
+  const hasil = [];
+  for (const p of bayar) {
+    if (p.type !== "payment" || p.to !== ALAMAT_GRUP || p.asset_type !== "native") continue;
+    const kode = memoByHash.get(p.transaction_hash);
+    if (!kode) continue; // pembayaran tanpa memo kode anggota tidak dihitung iuran
+    hasil.push({ kode, jumlah: Number(p.amount), hash: p.transaction_hash, waktu: p.created_at });
+  }
+  return hasil;
+}
+
+function render(pembayaran) {
+  const perKode = new Map();
+  for (const p of pembayaran) {
+    const lama = perKode.get(p.kode) || { total: 0, hash: p.hash, waktu: p.waktu };
+    lama.total += p.jumlah; lama.hash = p.hash; lama.waktu = p.waktu;
+    perKode.set(p.kode, lama);
+  }
+  let total = 0, lunas = 0;
+  $("daftar-anggota").innerHTML = ANGGOTA.map((a) => {
+    const bayar = perKode.get(a.kode);
+    const sudah = bayar && bayar.total >= IURAN_PER_ANGGOTA;
+    if (bayar) total += bayar.total;
+    if (sudah) lunas++;
+    const inisial = a.nama.split(" ").map((s) => s[0]).slice(0, 2).join("");
+    const detail = sudah
+      ? `${fmt(bayar.total)} XLM` + (bayar.waktu
+          ? ` · ${new Date(bayar.waktu).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}`
+          : " · contoh")
+        + (bayar.hash !== "contoh"
+          ? ` · <a href="https://stellar.expert/explorer/testnet/tx/${bayar.hash}" target="_blank" rel="noopener">bukti ↗</a>`
+          : "")
+      : (bayar ? `baru ${fmt(bayar.total)} dari ${IURAN_PER_ANGGOTA} XLM` : `memo: ${a.kode}`);
+    return `<div class="anggota">
+      <div class="avatar">${inisial}</div>
+      <div><div class="nama">${a.nama}</div><div class="kode">kode memo <code>${a.kode}</code></div></div>
+      <div class="status"><span class="pill ${sudah ? "lunas" : "belum"}">${sudah ? "✓ Lunas" : "Belum bayar"}</span>
+      <small>${detail}</small></div>
+    </div>`;
+  }).join("");
+
+  const target = IURAN_PER_ANGGOTA * ANGGOTA.length;
+  $("total-terkumpul").textContent = fmt(total);
+  $("jumlah-lunas").textContent = `${lunas}/${ANGGOTA.length}`;
+  $("jumlah-belum").textContent = ANGGOTA.length - lunas;
+  $("bar-isi").style.width = Math.min(100, (total / target) * 100) + "%";
+  $("bar-kiri").textContent = `${fmt(total)} dari ${fmt(target)} XLM`;
+  $("bar-kanan").textContent = Math.round((total / target) * 100) + "%";
+}
+
+async function muat() {
+  $("error").hidden = true;
+  if (MODE_CONTOH) {
+    render(PEMBAYARAN_CONTOH);
+    $("diperbarui").textContent = "Mode contoh — bukan data jaringan.";
+    return;
+  }
+  $("diperbarui").textContent = "Mengambil data dari Horizon testnet…";
+  try {
+    render(await ambilPembayaranLive());
+    $("diperbarui").textContent =
+      "Data live testnet · diperbarui " +
+      new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WIB";
+  } catch (e) {
+    $("error").hidden = false;
+    $("error").textContent =
+      "Gagal mengambil data dari Horizon testnet (" + e.message + "). Cek koneksi lalu tekan Refresh data.";
+    $("diperbarui").textContent = "Data belum termuat.";
+  }
+}
+muat();
+</script>
+</body>
+</html>
